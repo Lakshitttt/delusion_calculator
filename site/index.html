@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Delusion Calculator: How many Indian men match your checklist?</title>
+<meta name="description" content="Enter your checklist for a partner and see what percentage of unmarried Indian men actually match, modelled on Census, NFHS, PLFS and income-tax data.">
+<style>
+:root{color-scheme:light;--bg:#f2f3f8;--card:#fff;--ink:#181c45;--mute:#5d6288;--line:#d9dbe8;--acc:#d6246e;--dot:#e3e5f0;--on:#f0a500;--field:#f7f8fc}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12142e;--card:#1b1e44;--ink:#eef0ff;--mute:#a4a9d3;--line:#33376b;--acc:#ff5c9d;--dot:#2b2f62;--on:#ffc233;--field:#151839}}
+*{box-sizing:border-box}
+html{height:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 clamp(30px,6vw,52px)/1.08 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mute);max-width:56ch;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1fr;align-items:start}.res{position:sticky;top:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+.f .w{grid-column:1/-1}
+select{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:700;margin-top:18px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer}
+.pct{font:700 clamp(44px,10vw,76px)/1 "Iowan Old Style",Palatino,Georgia,serif;color:var(--acc);margin:4px 0}
+.verdict{font-weight:700;font-size:20px;margin:0 0 6px}
+.mute{color:var(--mute);font-size:14px}
+.dots{display:grid;grid-template-columns:repeat(40,1fr);gap:3px;margin:16px 0}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--dot)}
+.dots i.on{background:var(--on)}
+.drops{list-style:none;padding:0;margin:8px 0 0}
+.drops li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+h2{font-size:16px;margin:18px 0 4px}
+.note{font-size:13px;color:var(--mute);margin-top:30px}
+.note p{margin:6px 0}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:0;min-width:0}
+legend{font-size:14px;font-weight:600;padding:0 6px}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chk label,.cg{font-size:13px;font-weight:400}
+.chk label{flex-direction:row;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;background:var(--field)}
+.chk label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.chk input{accent-color:var(--acc);margin:0}
+.cg{width:100%;color:var(--mute);margin:8px 0 2px;font-weight:600}
+.zb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.zb button{width:auto;margin:0;padding:5px 12px;font-size:13px;font-weight:600;background:var(--field);color:var(--ink);border:1px solid var(--line)}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The Delusion Calculator</h1>
+<p class="sub">Fill in your checklist for the perfect man. We’ll tell you what share of unmarried Indian men actually tick every box.</p>
+<div class="grid">
+<form class="card f" id="form" onsubmit="return false">
+<label>Age from<select id="amin"></select></label>
+<label>Age to<select id="amax"></select></label>
+<label>Minimum height<select id="h"><option value="0">Doesn’t matter</option><option value="163">5′4″ and above</option><option value="168">5′6″ and above</option><option value="173">5′8″ and above</option><option value="178">5′10″ and above</option><option value="183">6′0″ and above</option><option value="188">6′2″ and above</option></select></label>
+<label>Minimum income per year<select id="inc"><option value="0">Doesn’t matter</option><option value="3">₹3 lakh</option><option value="5">₹5 lakh</option><option value="8">₹8 lakh</option><option value="10">₹10 lakh</option><option value="15">₹15 lakh</option><option value="20">₹20 lakh</option><option value="30">₹30 lakh</option><option value="50">₹50 lakh</option><option value="100">₹1 crore</option></select></label>
+<label>Job type<select id="job"><option value="any">Doesn’t matter</option><option value="gov">Government job</option><option value="priv">Private job</option><option value="bus">Business / self-employed</option></select></label>
+<label>Personality<select id="life"><option value="any">Doesn’t matter</option><option value="gym">Gym freak</option><option value="nerd">Nerd</option><option value="both">Nerd and gym freak</option></select></label>
+<label>Abs<select id="abs"><option value="any">Doesn’t matter</option><option value="yes">Visible abs only</option></select></label>
+<label>International trips<select id="trav"><option value="any">Doesn’t matter</option><option value="ever">Has travelled abroad</option><option value="freq">Travels abroad every year</option></select></label>
+<fieldset class="w"><legend>Caste (pick as many as you like, leave empty for no preference)</legend><div id="castes"></div></fieldset>
+<fieldset class="w"><legend>Region (pick as many states as you like, leave empty for anywhere in India)</legend><div class="zb" id="zones"></div><div class="chk" id="states"></div></fieldset>
+<button id="go" class="w">Calculate my odds</button>
+</form>
+<div class="card res" id="res" hidden>
+<p class="mute" style="margin:0">Men who match your checklist</p>
+<div class="pct" id="pct"></div>
+<p class="verdict" id="ver"></p>
+<p class="mute" id="det"></p>
+<div class="dots" id="dots" role="img" aria-label="1,000 men, matching men highlighted"></div>
+<p class="mute" id="reg2"></p>
+<h2>What hurts your odds most</h2>
+<ul class="drops" id="drops"></ul>
+</div>
+</div>
+<div class="note">
+<p><b>How this is calculated.</b> The pool is never-married men in your age range, from Census-based age structure and NFHS marital status by age. Height uses a normal curve (mean about 166 cm, SD 7 cm, shifted by state; NFHS-5, NCD-RisC). Income, job mix and travel come from PLFS 2023–24 earnings, income-tax filing distributions and passport and outbound-travel figures, with each job type having its own income curve and richer states shifting the curve up. Caste shares are national (NSS/NFHS). Gym, nerd and abs shares are survey-based estimates.</p>
+<p>These are modelled estimates, not exact counts. Filters are treated as independent except income, job, region and travel, which are linked. Real life will vary. Treat it as a reality check and a bit of fun.</p>
+</div>
+</div>
+<script>
+const S=[["Uttar Pradesh",240,.55,0,"North"],["Delhi",21,2.2,1.5,"North"],["Punjab",31,1,3,"North"],["Haryana",30,1.5,3,"North"],["Himachal Pradesh",7.5,1,2,"North"],["Jammu & Kashmir",14,.8,2,"North"],["Uttarakhand",12,.9,1,"North"],["Rajasthan",82,.7,1,"North"],["Madhya Pradesh",87,.65,-.5,"Central"],["Chhattisgarh",30,.65,-1,"Central"],["Bihar",130,.4,-.5,"East"],["Jharkhand",40,.55,-1.5,"East"],["West Bengal",100,.75,-1,"East"],["Odisha",47,.65,-1.5,"East"],["Tamil Nadu",78,1.3,-.5,"South"],["Kerala",36,1.1,0,"South"],["Karnataka",69,1.4,-.5,"South"],["Andhra Pradesh",54,.95,-1,"South"],["Telangana",38,1.5,-1,"South"],["Maharashtra",126,1.4,0,"West"],["Gujarat",71,1.35,0,"West"],["Goa",1.6,2,0,"West"],["Assam",36,.65,-1,"Northeast"],["Other Northeast states",15,.8,-1,"Northeast"]];
+const TOT=S.reduce((a,s)=>a+s[1],0);
+const JX=[0,1,3,5,8,10,15,20,30,50,100];
+const JS={gov:[1,.99,.92,.65,.38,.25,.07,.025,.006,.001,.0001],priv:[1,.95,.78,.45,.18,.11,.045,.022,.008,.0025,.0005],bus:[1,.7,.45,.22,.1,.06,.03,.02,.011,.005,.0015],oth:[1,.25,.1,.02,.005,.002,.0005,.0002,.00008,.00003,.00001]};
+const TX=[0,3,5,10,20,50,100];
+const TR={ever:[.06,.1,.14,.3,.52,.78,.9],freq:[.008,.015,.03,.09,.2,.45,.7]};
+const CG=[["General / Open",[["Brahmin",5],["Rajput / Thakur",4],["Bhumihar",1],["Baniya / Vaishya",2.5],["Kayastha",1],["Khatri / Arora",1],["Jat",2.5],["Maratha",2.5],["Patel / Patidar",1.2],["Reddy",.7],["Kamma",.5],["Nair",.3],["Lingayat",1.2],["Vokkaliga",.9],["Other General",2.7]]],["OBC",[["Yadav",5],["Kurmi",1.5],["Gujjar",1.5],["Koeri / Kushwaha",1.2],["Saini / Mali",1],["Lodh",.6],["Other OBC",33.2]]],["SC",[["Chamar / Jatav",3.5],["Valmiki",1],["Pasi",.6],["Mahar",.9],["Paswan / Dusadh",.7],["Other SC",13.3]]],["ST",[["Scheduled Tribe",9]]]];
+const CASTE={};CG.forEach(g=>g[1].forEach(c=>CASTE[c[0]]=c[1]/100));
+const LIFE={any:[1,1],gym:[.14,.15],nerd:[.12,.02],both:[.03,.12]};
+const ABSALL=.025;
+const UN=[[18,.99],[20,.97],[22,.92],[24,.8],[26,.64],[28,.48],[30,.34],[32,.24],[34,.17],[36,.12],[38,.09],[40,.07],[45,.04],[50,.03],[60,.02]];
+function lin(t,a){if(a<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(a<=t[i][0]){const[x0,y0]=t[i-1],[x1,y1]=t[i];return y0+(y1-y0)*(a-x0)/(x1-x0)}return t[t.length-1][1]}
+function lg(xs,ys,x,tail){const n=xs.length;if(x<=xs[0])return ys[0];if(x>=xs[n-1])return tail?ys[n-1]*Math.pow(xs[n-1]/x,1.5):ys[n-1];let i=1;while(x>xs[i])i++;const x0=xs[i-1],x1=xs[i],y0=ys[i-1],y1=ys[i];if(x0===0)return y0+(y1-y0)*x/x1;return Math.exp(Math.log(y0)+(Math.log(y1)-Math.log(y0))*(Math.log(x)-Math.log(x0))/(Math.log(x1)-Math.log(x0)))}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
+const cdf=z=>.5*(1+erf(z/Math.SQRT2));
+const dens=a=>a<25?12.3:a<30?11.7:a<35?10.8:a<40?9.8:a<45?8.8:a<50?7.8:6.6;
+const ageF=a=>a<24?.6:a<28?.85:a<34?1:1.15;
+const jobShare=a=>a<24?{gov:.01,priv:.12,bus:.15,oth:.72}:a<28?{gov:.03,priv:.22,bus:.28,oth:.47}:{gov:.05,priv:.24,bus:.36,oth:.35};
+function regSel(r){return S.filter(s=>!r.length||r.includes(s[0]))}
+function calc(p){let m=0,pool=0,rp=0;const inR=regSel(p.reg).map(s=>s[0]);const cs=p.castes.length?p.castes.reduce((t,c)=>t+CASTE[c],0):1;
+const lf=LIFE[p.life],lab=p.abs==="yes"?(p.life==="any"?ABSALL:lf[0]*lf[1]):lf[0];
+for(let a=p.amin;a<=p.amax;a++){const d=dens(a)*lin(UN,a),js=jobShare(a);
+for(const s of S){const w=d*s[1]/TOT;pool+=w;if(!inR.includes(s[0]))continue;rp+=w;
+const X=p.inc>0?p.inc/(ageF(a)*s[2]):0;let jp=0;
+for(const j of(p.job==="any"?["gov","priv","bus","oth"]:[p.job])){const t=p.trav==="any"?1:lg(TX,TR[p.trav],X,false);jp+=js[j]*lg(JX,JS[j],X,true)*t}
+const ph=p.h>0?1-cdf((p.h-(166+s[3]))/7):1;
+m+=w*cs*ph*jp*lab}}
+return{m,pool,rp,mr:m}}
+function cnt(n){return n>=1e7?(n/1e7).toFixed(2)+" crore":n>=1e5?(n/1e5).toFixed(2)+" lakh":Math.round(n).toLocaleString("en-IN")}
+function pc(p){return p>0&&p<.005?"<0.01":p.toFixed(2)}
+const $=id=>document.getElementById(id);
+for(let a=18;a<=50;a++){$("amin").add(new Option(a,a,0,a===25));$("amax").add(new Option(a,a,0,a===32))}
+const box=(v,t)=>`<label><input type="checkbox" value="${v}"> ${t}</label>`;
+$("castes").innerHTML=CG.map(g=>`<div class="chk"><div class="cg">${g[0]}</div>${g[1].map(c=>box(c[0],c[0])).join("")}</div>`).join("");
+$("states").innerHTML=S.map(s=>box(s[0],s[0])).join("");
+$("zones").innerHTML=["North","Central","East","South","West","Northeast"].map(z=>`<button type="button" data-z="${z}">${z}</button>`).join("")+`<button type="button" data-z="">Clear</button>`;
+$("zones").onclick=e=>{const z=e.target.dataset.z;if(z===undefined)return;document.querySelectorAll("#states input").forEach(i=>{const st=S.find(s=>s[0]===i.value);i.checked=z?(i.checked||st[4]===z):false})};
+const vals=sel=>[...document.querySelectorAll(sel+" input:checked")].map(i=>i.value);
+function params(){return{amin:+$("amin").value,amax:Math.max(+$("amax").value,+$("amin").value),castes:vals("#castes"),h:+$("h").value,inc:+$("inc").value,job:$("job").value,life:$("life").value,abs:$("abs").value,trav:$("trav").value,reg:vals("#states")}}
+const NEUTRAL={castes:[],h:0,inc:0,job:"any",life:"any",abs:"any",trav:"any",reg:[]};
+const NAMES={castes:"Caste",h:"Height",inc:"Income",job:"Job type",life:"Personality",abs:"Abs",trav:"International trips",reg:"Region"};
+function verdict(p){return p>=10?"Realistic. Go swipe.":p>=1?"Ambitious, but doable.":p>=.1?"Delusional-adjacent.":p>=.01?"Certified delusion.":"Fantasy-novel territory."}
+$("go").onclick=()=>{
+const p=params(),r=calc(p),pct=r.m/r.pool*100;
+$("res").hidden=false;$("pct").textContent=pc(pct)+"%";$("ver").textContent=verdict(pct);
+const n=r.m*1e6;
+$("det").textContent=r.m<=0?"No one matches.":`About 1 in ${Math.round(r.pool/r.m).toLocaleString("en-IN")} unmarried men aged ${p.amin}–${p.amax}, roughly ${cnt(n)} of ${cnt(r.pool*1e6)}.`;
+const on=Math.round(pct*10);const d=$("dots");d.innerHTML="";
+for(let i=0;i<1000;i++){const e=document.createElement("i");if(i<on)e.className="on";d.appendChild(e)}
+$("reg2").textContent=(on===0?"Out of 1,000 men, not even one dot lights up. ":`Each dot is one man out of 1,000. `)+(p.reg.length?`Within your chosen region, ${pc(r.m/r.rp*100)}% match.`:"");
+const rows=Object.keys(NEUTRAL).filter(k=>String(p[k])!==String(NEUTRAL[k])).map(k=>{const q=Object.assign({},p,{[k]:NEUTRAL[k]});return[k,calc(q).m/r.m]}).sort((a,b)=>b[1]-a[1]).slice(0,4);
+$("drops").innerHTML=rows.length?rows.map(x=>`<li><span>Drop “${NAMES[x[0]]}”</span><b>${x[1]>=100?Math.round(x[1]).toLocaleString("en-IN"):x[1].toFixed(1)}× more men</b></li>`).join(""):`<li><span>No filters set</span><b>Everyone matches</b></li>`;
+if(innerWidth<820)$("res").scrollIntoView({behavior:"smooth"})};
+</script>
+</body>
+</html>
