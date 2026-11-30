@@ -111,7 +111,7 @@ const ph=p.h>0?1-cdf((p.h-(166+s[3]))/7):1;
 m+=w*cs*ph*jp*lab}}
 return{m,pool,rp,mr:m}}
 function cnt(n){return n>=1e7?(n/1e7).toFixed(2)+" crore":n>=1e5?(n/1e5).toFixed(2)+" lakh":Math.round(n).toLocaleString("en-IN")}
-function pc(p){return p>0&&p<.005?"<0.01":p.toFixed(2)}
+function pc(p){return p>0&&p<.000005?"<0.00001":p.toFixed(5)}
 const $=id=>document.getElementById(id);
 for(let a=18;a<=50;a++){$("amin").add(new Option(a,a,0,a===25));$("amax").add(new Option(a,a,0,a===32))}
 const box=(v,t)=>`<label><input type="checkbox" value="${v}"> ${t}</label>`;
