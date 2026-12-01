@@ -58,11 +58,11 @@ legend{font-size:14px;font-weight:600;padding:0 6px}
 <label>Minimum height<select id="h"><option value="0">Doesn’t matter</option><option value="163">5′4″ and above</option><option value="168">5′6″ and above</option><option value="173">5′8″ and above</option><option value="178">5′10″ and above</option><option value="183">6′0″ and above</option><option value="188">6′2″ and above</option></select></label>
 <label>Minimum income per year<select id="inc"><option value="0">Doesn’t matter</option><option value="3">₹3 lakh</option><option value="5">₹5 lakh</option><option value="8">₹8 lakh</option><option value="10">₹10 lakh</option><option value="15">₹15 lakh</option><option value="20">₹20 lakh</option><option value="30">₹30 lakh</option><option value="50">₹50 lakh</option><option value="100">₹1 crore</option></select></label>
 <label>Job type<select id="job"><option value="any">Doesn’t matter</option><option value="gov">Government job</option><option value="priv">Private job</option><option value="bus">Business / self-employed</option></select></label>
-<label>Personality<select id="life"><option value="any">Doesn’t matter</option><option value="gym">Gym freak</option><option value="nerd">Nerd</option><option value="both">Nerd and gym freak</option></select></label>
-<label>Abs<select id="abs"><option value="any">Doesn’t matter</option><option value="yes">Visible abs only</option></select></label>
+<label>Education<select id="edu"><option value="any">Doesn’t matter</option><option value="hs">12th pass or above</option><option value="grad">Graduate or above</option><option value="pg">Postgraduate / professional</option></select></label>
 <label>International trips<select id="trav"><option value="any">Doesn’t matter</option><option value="ever">Has travelled abroad</option><option value="freq">Travels abroad every year</option></select></label>
-<fieldset class="w"><legend>Caste (pick as many as you like, leave empty for no preference)</legend><div id="castes"></div></fieldset>
-<fieldset class="w"><legend>Region (pick as many states as you like, leave empty for anywhere in India)</legend><div class="zb" id="zones"></div><div class="chk" id="states"></div></fieldset>
+<fieldset class="w"><legend>Caste <span class="mute">(any of these, empty = no preference)</span></legend><div id="castes"></div></fieldset>
+<fieldset class="w"><legend>Region <span class="mute">(any of these states, empty = anywhere in India)</span></legend><div class="zb" id="zones"></div><div class="chk" id="states"></div></fieldset>
+<div id="groups" style="display:contents"></div>
 <button id="go" class="w">Calculate my odds</button>
 </form>
 <div class="card res" id="res" hidden>
@@ -77,63 +77,88 @@ legend{font-size:14px;font-weight:600;padding:0 6px}
 </div>
 </div>
 <div class="note">
-<p><b>How this is calculated.</b> The pool is never-married men in your age range, from Census-based age structure and NFHS marital status by age. Height uses a normal curve (mean about 166 cm, SD 7 cm, shifted by state; NFHS-5, NCD-RisC). Income, job mix and travel come from PLFS 2023–24 earnings, income-tax filing distributions and passport and outbound-travel figures, with each job type having its own income curve and richer states shifting the curve up. Caste shares are national (NSS/NFHS). Gym, nerd and abs shares are survey-based estimates.</p>
-<p>These are modelled estimates, not exact counts. Filters are treated as independent except income, job, region and travel, which are linked. Real life will vary. Treat it as a reality check and a bit of fun.</p>
+<p><b>How this is calculated.</b> The pool is never-married men in your age range (Census age structure, NFHS marital status by age). Height is a normal curve (mean about 166 cm, SD 7 cm, shifted by state). Income, job, travel, assets and education are linked: each job type has its own income curve, richer states and metros shift it up, and travel and asset odds rise with income and age. Body type uses NFHS-5 BMI shares (about 16% underweight, 23% overweight or obese among men) with gym-goers modelled separately. Smoking, drinking and vegetarian shares come from NFHS-5 and state-level diet data. Siblings follow state fertility patterns. Religion uses Census 2011 shares by state (with named castes using their own religious mix), and family setup uses state-level joint-household patterns and the share of young men living away from home (higher in metros). Skin tone has no official dataset: the shares are rough estimates with regional variation (fairer in the north, darker in the south and east), and the label is subjective. Past partners are modelled from NFHS never-married men data: roughly two in three men aged 15–24 report never having had sex, falling with age.</p>
+<p>These are modelled estimates, not exact counts. Sexual history is self-reported and under-reported in surveys. Personality, gamer, religious and asset shares are survey-based estimates, and filters not mentioned above are treated as independent. Treat it as a reality check and a bit of fun.</p>
 </div>
 </div>
 <script>
-const S=[["Uttar Pradesh",240,.55,0,"North"],["Delhi",21,2.2,1.5,"North"],["Punjab",31,1,3,"North"],["Haryana",30,1.5,3,"North"],["Himachal Pradesh",7.5,1,2,"North"],["Jammu & Kashmir",14,.8,2,"North"],["Uttarakhand",12,.9,1,"North"],["Rajasthan",82,.7,1,"North"],["Madhya Pradesh",87,.65,-.5,"Central"],["Chhattisgarh",30,.65,-1,"Central"],["Bihar",130,.4,-.5,"East"],["Jharkhand",40,.55,-1.5,"East"],["West Bengal",100,.75,-1,"East"],["Odisha",47,.65,-1.5,"East"],["Tamil Nadu",78,1.3,-.5,"South"],["Kerala",36,1.1,0,"South"],["Karnataka",69,1.4,-.5,"South"],["Andhra Pradesh",54,.95,-1,"South"],["Telangana",38,1.5,-1,"South"],["Maharashtra",126,1.4,0,"West"],["Gujarat",71,1.35,0,"West"],["Goa",1.6,2,0,"West"],["Assam",36,.65,-1,"Northeast"],["Other Northeast states",15,.8,-1,"Northeast"]];
+const S=[["Uttar Pradesh",240,.55,0,"North",1.2,.3],["Delhi",21,2.2,1.5,"North",.85,.3],["Punjab",31,1,3,"North",.85,.35],["Haryana",30,1.5,3,"North",.95,.5],["Himachal Pradesh",7.5,1,2,"North",.85,.3],["Jammu & Kashmir",14,.8,2,"North",.9,.25],["Uttarakhand",12,.9,1,"North",1,.3],["Rajasthan",82,.7,1,"North",1.1,.55],["Madhya Pradesh",87,.65,-.5,"Central",1.05,.35],["Chhattisgarh",30,.65,-1,"Central",1,.15],["Bihar",130,.4,-.5,"East",1.5,.12],["Jharkhand",40,.55,-1.5,"East",1.2,.1],["West Bengal",100,.75,-1,"East",.85,.03],["Odisha",47,.65,-1.5,"East",.95,.05],["Tamil Nadu",78,1.3,-.5,"South",.8,.1],["Kerala",36,1.1,0,"South",.8,.02],["Karnataka",69,1.4,-.5,"South",.85,.2],["Andhra Pradesh",54,.95,-1,"South",.8,.02],["Telangana",38,1.5,-1,"South",.8,.05],["Maharashtra",126,1.4,0,"West",.9,.2],["Gujarat",71,1.35,0,"West",.95,.45],["Goa",1.6,2,0,"West",.75,.1],["Assam",36,.65,-1,"Northeast",1,.05],["Other Northeast states",15,.8,-1,"Northeast",1.2,.02]];
 const TOT=S.reduce((a,s)=>a+s[1],0);
+const RS=[[79.7,19.3,.2,.3,.1,.1,.3],[81.7,12.9,.9,3.4,.1,.9,.1],[38.5,1.9,1.3,57.7,.1,.2,.3],[87.5,7,.2,4.9,.1,.2,.1],[95.2,2.2,.2,1.2,1.2,.1,0],[28.8,68.3,.3,1.9,.9,0,0],[83,13.9,.4,2.3,.2,.1,.1],[88.5,9.1,.1,1.3,0,1,0],[90.9,6.6,.3,.2,.3,.9,.8],[93.3,2,1.9,.3,.3,.2,2],[82.7,16.9,.1,0,0,0,.3],[67.8,14.5,4.3,.2,.3,.1,12.8],[70.5,27,.6,.1,.3,.1,1.4],[93.6,2.2,2.8,.1,0,0,1.3],[87.6,5.9,6.1,0,0,.1,.3],[54.7,26.6,18.4,0,0,0,.3],[84,12.9,1.9,0,.1,.7,.4],[90.9,7.3,1.4,0,0,0,.4],[85.1,12.7,1.3,0,0,0,.9],[79.8,11.5,1,.2,5.8,1.2,.5],[88.6,9.7,.5,.1,0,1,.1],[66.1,8.3,25.1,.1,.1,.1,.2],[61.5,34.2,3.7,0,.2,.1,.3],[45,8,38,.1,3.5,0,5.4]];
+const JI=[.3,.2,.3,.35,.25,.3,.28,.38,.3,.25,.33,.27,.15,.2,.13,.1,.17,.17,.17,.22,.32,.1,.2,.15];
+S.forEach((s,i)=>{s.push(RS[i],JI[i])});
 const JX=[0,1,3,5,8,10,15,20,30,50,100];
 const JS={gov:[1,.99,.92,.65,.38,.25,.07,.025,.006,.001,.0001],priv:[1,.95,.78,.45,.18,.11,.045,.022,.008,.0025,.0005],bus:[1,.7,.45,.22,.1,.06,.03,.02,.011,.005,.0015],oth:[1,.25,.1,.02,.005,.002,.0005,.0002,.00008,.00003,.00001]};
 const TX=[0,3,5,10,20,50,100];
 const TR={ever:[.06,.1,.14,.3,.52,.78,.9],freq:[.008,.015,.03,.09,.2,.45,.7]};
+const AS={house:[.03,.06,.1,.22,.42,.7,.9],car:[.02,.04,.09,.25,.5,.8,.95],land:[.08,.1,.12,.18,.3,.5,.7],invest:[.05,.1,.2,.4,.6,.8,.9]};
 const CG=[["General / Open",[["Brahmin",5],["Rajput / Thakur",4],["Bhumihar",1],["Baniya / Vaishya",2.5],["Kayastha",1],["Khatri / Arora",1],["Jat",2.5],["Maratha",2.5],["Patel / Patidar",1.2],["Reddy",.7],["Kamma",.5],["Nair",.3],["Lingayat",1.2],["Vokkaliga",.9],["Other General",2.7]]],["OBC",[["Yadav",5],["Kurmi",1.5],["Gujjar",1.5],["Koeri / Kushwaha",1.2],["Saini / Mali",1],["Lodh",.6],["Other OBC",33.2]]],["SC",[["Chamar / Jatav",3.5],["Valmiki",1],["Pasi",.6],["Mahar",.9],["Paswan / Dusadh",.7],["Other SC",13.3]]],["ST",[["Scheduled Tribe",9]]]];
 const CASTE={};CG.forEach(g=>g[1].forEach(c=>CASTE[c[0]]=c[1]/100));
-const LIFE={any:[1,1],gym:[.14,.15],nerd:[.12,.02],both:[.03,.12]};
-const ABSALL=.025;
+const BODY={abs:.025,fit:.11,lean:.2,avg:.445,over:.17,obese:.05},BODYG={abs:.15,fit:.5,lean:.04,avg:.22,over:.07,obese:.02};
+const PERS={gym:.14,nerd:.12,intro:.35,extro:.3,relig:.55,gamer:.22},HAB={nosmoke:.68,tee:.8};
+const PP={p1:.3,p23:.38,p45:.17,p6:.15},PV=[[18,.86],[21,.72],[24,.6],[27,.5],[30,.44],[35,.4],[60,.38]];
+const ED={any:[1,1],hs:[.55,1.1],grad:[.27,1.5],pg:[.09,2.2]};
+const RK=["hindu","muslim","christian","sikh","buddhist","jain","other"],SK={fair:0,wheat:1,dusky:2,dark:3};
+const CD=[.97,.02,.003,.004,.001,.001,.001],CR={"Jat":[.75,.05,0,.2,0,0,0],"Khatri / Arora":[.65,0,0,.34,0,.01,0],"Baniya / Vaishya":[.85,0,0,0,0,.15,0],"Mahar":[.35,0,0,0,.65,0,0],"Chamar / Jatav":[.93,0,0,.04,.03,0,0],"Valmiki":[.95,0,.02,.03,0,0,0],"Other SC":[.86,.01,.04,.04,.06,0,0],"Scheduled Tribe":[.79,.005,.18,0,0,0,.025],"Other General":[.45,.4,.1,.03,0,.02,0],"Other OBC":[.78,.18,.02,.02,0,0,0]};
+const ZS={North:[.2,.52,.22,.06],Central:[.12,.48,.3,.1],East:[.08,.4,.38,.14],South:[.06,.38,.4,.16],West:[.13,.47,.3,.1],Northeast:[.15,.45,.3,.1]},AW={metro:.25,town:.17,rural:.1};
+const skv=s=>["Jammu & Kashmir","Himachal Pradesh","Punjab"].includes(s[0])?[.28,.5,.18,.04]:ZS[s[4]];
+function extra(s,c,p,rk){let f=1;if(!p.castes.length&&rk.length)f*=rk.reduce((u,i)=>u+s[7][i]/100,0);if(p.skin.length){const v=skv(s);f*=p.skin.reduce((u,k)=>u+v[SK[k]],0)}if(p.fam.length){const a=AW[c],j=s[8];f*=p.fam.reduce((u,k)=>u+(k==="away"?a:(1-a)*(k==="joint"?j:1-j)),0)}return f}
+const PL={metro:[.12,1.8],town:[.28,1.2],rural:[.6,.74]};
 const UN=[[18,.99],[20,.97],[22,.92],[24,.8],[26,.64],[28,.48],[30,.34],[32,.24],[34,.17],[36,.12],[38,.09],[40,.07],[45,.04],[50,.03],[60,.02]];
+const G=[];for(let g=.5;g<400;g*=1.25)G.push(g);
 function lin(t,a){if(a<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(a<=t[i][0]){const[x0,y0]=t[i-1],[x1,y1]=t[i];return y0+(y1-y0)*(a-x0)/(x1-x0)}return t[t.length-1][1]}
 function lg(xs,ys,x,tail){const n=xs.length;if(x<=xs[0])return ys[0];if(x>=xs[n-1])return tail?ys[n-1]*Math.pow(xs[n-1]/x,1.5):ys[n-1];let i=1;while(x>xs[i])i++;const x0=xs[i-1],x1=xs[i],y0=ys[i-1],y1=ys[i];if(x0===0)return y0+(y1-y0)*x/x1;return Math.exp(Math.log(y0)+(Math.log(y1)-Math.log(y0))*(Math.log(x)-Math.log(x0))/(Math.log(x1)-Math.log(x0)))}
 function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
 const cdf=z=>.5*(1+erf(z/Math.SQRT2));
 const dens=a=>a<25?12.3:a<30?11.7:a<35?10.8:a<40?9.8:a<45?8.8:a<50?7.8:6.6;
 const ageF=a=>a<24?.6:a<28?.85:a<34?1:1.15;
+const ageA=a=>a<24?.4:a<28?.8:a<34?1:1.3;
 const jobShare=a=>a<24?{gov:.01,priv:.12,bus:.15,oth:.72}:a<28?{gov:.03,priv:.22,bus:.28,oth:.47}:{gov:.05,priv:.24,bus:.36,oth:.35};
-function regSel(r){return S.filter(s=>!r.length||r.includes(s[0]))}
-function calc(p){let m=0,pool=0,rp=0;const inR=regSel(p.reg).map(s=>s[0]);const cs=p.castes.length?p.castes.reduce((t,c)=>t+CASTE[c],0):1;
-const lf=LIFE[p.life],lab=p.abs==="yes"?(p.life==="any"?ABSALL:lf[0]*lf[1]):lf[0];
-for(let a=p.amin;a<=p.amax;a++){const d=dens(a)*lin(UN,a),js=jobShare(a);
-for(const s of S){const w=d*s[1]/TOT;pool+=w;if(!inR.includes(s[0]))continue;rp+=w;
-const X=p.inc>0?p.inc/(ageF(a)*s[2]):0;let jp=0;
-for(const j of(p.job==="any"?["gov","priv","bus","oth"]:[p.job])){const t=p.trav==="any"?1:lg(TX,TR[p.trav],X,false);jp+=js[j]*lg(JX,JS[j],X,true)*t}
+const regSel=r=>S.filter(s=>!r.length||r.includes(s[0]));
+function sibP(s,k){if(!k.length)return 1;const f=s[5],w={only:.07/(f*f),one:.27/f,two:.27,three:.39*Math.pow(f,1.5)},t=w.only+w.one+w.two+w.three;return k.reduce((a,x)=>a+w[x],0)/t}
+function jinc(jobs,js,X,M,cond){let t=0;const pts=X>0?[X].concat(G.filter(g=>g>X)):[0].concat(G);
+for(const j of jobs){const f=x=>lg(JX,JS[j],x/M,true);let v=0;
+if(!cond)v=f(X);else for(let k=0;k<pts.length;k++){const a=pts[k],b=k+1<pts.length?pts[k+1]:null;const mid=b===null?a:(a>0?Math.sqrt(a*b):b/2);v+=(b===null?f(a):f(a)-f(b))*cond(mid)}
+t+=js[j]*v}return t}
+function calc(p){if(p.pers.includes("intro")&&p.pers.includes("extro"))return{m:0,pool:1,rp:1};
+const sel=regSel(p.reg),hasG=p.pers.includes("gym"),E=ED[p.edu],selPop=sel.reduce((t,s)=>t+s[1],0);
+const pe=p.pers.reduce((t,k)=>t*PERS[k],1),bp=p.body.length?p.body.reduce((t,k)=>t+(hasG?BODYG[k]:BODY[k]),0):1;
+const hp=p.habit.filter(k=>k!=="veg").reduce((t,k)=>t*HAB[k],1),veg=p.habit.includes("veg");
+const rk=p.rel.map(k=>RK.indexOf(k)),cs=p.castes.length?p.castes.reduce((t,c)=>t+CASTE[c]*(rk.length?rk.reduce((u,i)=>u+(CR[c]||CD)[i],0):1),0):1,pls=Object.keys(PL).filter(k=>!p.place.length||p.place.includes(k));
+const jobs=p.job==="any"?["gov","priv","bus","oth"]:[p.job];let m=0,pool=0;
+for(let a=p.amin;a<=p.amax;a++){const d=dens(a)*lin(UN,a);pool+=d;const js=jobShare(a),v=lin(PV,a),aA=ageA(a);
+const pp=p.partner.length?p.partner.reduce((t,k)=>t+(k==="virgin"?v:(1-v)*PP[k]),0):1;
+const cond=(p.trav!=="any"||p.asset.length)?x=>{let c=p.trav==="any"?1:lg(TX,TR[p.trav],x);for(const k of p.asset)c*=Math.min(1,lg(TX,AS[k],x)*aA);return c}:null;
+for(const s of sel)for(const c of pls){const w=d*s[1]/TOT*PL[c][0],M=ageF(a)*s[2]*PL[c][1]*E[1];
 const ph=p.h>0?1-cdf((p.h-(166+s[3]))/7):1;
-m+=w*cs*ph*jp*lab}}
-return{m,pool,rp,mr:m}}
+m+=w*cs*ph*extra(s,c,p,rk)*sibP(s,p.sib)*(veg?s[6]:1)*hp*pe*bp*pp*E[0]*jinc(jobs,js,p.inc,M,cond)}}
+return{m,pool,rp:pool*selPop/TOT}}
 function cnt(n){return n>=1e7?(n/1e7).toFixed(2)+" crore":n>=1e5?(n/1e5).toFixed(2)+" lakh":Math.round(n).toLocaleString("en-IN")}
 function pc(p){return p>0&&p<.000005?"<0.00001":p.toFixed(5)}
 const $=id=>document.getElementById(id);
 for(let a=18;a<=50;a++){$("amin").add(new Option(a,a,0,a===25));$("amax").add(new Option(a,a,0,a===32))}
 const box=(v,t)=>`<label><input type="checkbox" value="${v}"> ${t}</label>`;
+const GR=[["rel","Religion","any of",[["hindu","Hindu"],["muslim","Muslim"],["christian","Christian"],["sikh","Sikh"],["buddhist","Buddhist"],["jain","Jain"],["other","Other / none"]]],["skin","Skin tone","any of",[["fair","Fair"],["wheat","Wheatish"],["dusky","Dusky"],["dark","Dark"]]],["fam","Family setup","any of",[["nuclear","Nuclear family"],["joint","Joint family"],["away","Lives away from family"]]],["body","Body type","any of",[["abs","Visible abs"],["fit","Fit / muscular"],["lean","Slim / lean"],["avg","Average build"],["over","Overweight"],["obese","Obese"]]],["pers","Personality","must have all",[["gym","Gym freak"],["nerd","Nerd"],["intro","Introvert"],["extro","Social / extrovert"],["relig","Religious (prays regularly)"],["gamer","Gamer"]]],["habit","Habits","must have all",[["nosmoke","No smoking or tobacco"],["tee","Teetotaler (no alcohol)"],["veg","Vegetarian"]]],["partner","Past partners (body count)","any of",[["virgin","Virgin"],["p1","1 partner"],["p23","2 to 3"],["p45","4 to 5"],["p6","6 or more"]]],["asset","Assets in his own name","must have all",[["house","House / flat"],["car","Car"],["land","Land / plot"],["invest","Stocks / mutual funds"]]],["sib","Siblings","any of",[["only","Only child"],["one","1 sibling"],["two","2 siblings"],["three","3 or more"]]],["place","Where he lives","any of",[["metro","Metro city"],["town","Other city / town"],["rural","Village"]]]];
+$("groups").innerHTML=GR.map(g=>`<fieldset class="w"><legend>${g[1]} <span class="mute">(${g[2]}, empty = no preference)</span></legend><div class="chk" id="g_${g[0]}">${g[3].map(o=>box(o[0],o[1])).join("")}</div></fieldset>`).join("");
 $("castes").innerHTML=CG.map(g=>`<div class="chk"><div class="cg">${g[0]}</div>${g[1].map(c=>box(c[0],c[0])).join("")}</div>`).join("");
 $("states").innerHTML=S.map(s=>box(s[0],s[0])).join("");
 $("zones").innerHTML=["North","Central","East","South","West","Northeast"].map(z=>`<button type="button" data-z="${z}">${z}</button>`).join("")+`<button type="button" data-z="">Clear</button>`;
 $("zones").onclick=e=>{const z=e.target.dataset.z;if(z===undefined)return;document.querySelectorAll("#states input").forEach(i=>{const st=S.find(s=>s[0]===i.value);i.checked=z?(i.checked||st[4]===z):false})};
 const vals=sel=>[...document.querySelectorAll(sel+" input:checked")].map(i=>i.value);
-function params(){return{amin:+$("amin").value,amax:Math.max(+$("amax").value,+$("amin").value),castes:vals("#castes"),h:+$("h").value,inc:+$("inc").value,job:$("job").value,life:$("life").value,abs:$("abs").value,trav:$("trav").value,reg:vals("#states")}}
-const NEUTRAL={castes:[],h:0,inc:0,job:"any",life:"any",abs:"any",trav:"any",reg:[]};
-const NAMES={castes:"Caste",h:"Height",inc:"Income",job:"Job type",life:"Personality",abs:"Abs",trav:"International trips",reg:"Region"};
+function params(){const p={amin:+$("amin").value,amax:Math.max(+$("amax").value,+$("amin").value),castes:vals("#castes"),h:+$("h").value,inc:+$("inc").value,job:$("job").value,edu:$("edu").value,trav:$("trav").value,reg:vals("#states")};GR.forEach(g=>p[g[0]]=vals("#g_"+g[0]));return p}
+const NEUTRAL={rel:[],skin:[],fam:[],castes:[],h:0,inc:0,job:"any",edu:"any",trav:"any",reg:[],body:[],pers:[],habit:[],partner:[],asset:[],sib:[],place:[]};
+const NAMES={rel:"Religion",skin:"Skin tone",fam:"Family setup",castes:"Caste",h:"Height",inc:"Income",job:"Job type",edu:"Education",trav:"International trips",reg:"Region",body:"Body type",pers:"Personality",habit:"Habits",partner:"Past partners",asset:"Assets",sib:"Siblings",place:"Where he lives"};
 function verdict(p){return p>=10?"Realistic. Go swipe.":p>=1?"Ambitious, but doable.":p>=.1?"Delusional-adjacent.":p>=.01?"Certified delusion.":"Fantasy-novel territory."}
 $("go").onclick=()=>{
 const p=params(),r=calc(p),pct=r.m/r.pool*100;
 $("res").hidden=false;$("pct").textContent=pc(pct)+"%";$("ver").textContent=verdict(pct);
 const n=r.m*1e6;
-$("det").textContent=r.m<=0?"No one matches.":`About 1 in ${Math.round(r.pool/r.m).toLocaleString("en-IN")} unmarried men aged ${p.amin}–${p.amax}, roughly ${cnt(n)} of ${cnt(r.pool*1e6)}.`;
+$("det").textContent=r.m<=0?"No one matches. (Some picks contradict each other.)":`About 1 in ${Math.round(r.pool/r.m).toLocaleString("en-IN")} unmarried men aged ${p.amin}–${p.amax}, roughly ${cnt(n)} of ${cnt(r.pool*1e6)}.`;
 const on=Math.round(pct*10);const d=$("dots");d.innerHTML="";
 for(let i=0;i<1000;i++){const e=document.createElement("i");if(i<on)e.className="on";d.appendChild(e)}
 $("reg2").textContent=(on===0?"Out of 1,000 men, not even one dot lights up. ":`Each dot is one man out of 1,000. `)+(p.reg.length?`Within your chosen region, ${pc(r.m/r.rp*100)}% match.`:"");
-const rows=Object.keys(NEUTRAL).filter(k=>String(p[k])!==String(NEUTRAL[k])).map(k=>{const q=Object.assign({},p,{[k]:NEUTRAL[k]});return[k,calc(q).m/r.m]}).sort((a,b)=>b[1]-a[1]).slice(0,4);
-$("drops").innerHTML=rows.length?rows.map(x=>`<li><span>Drop “${NAMES[x[0]]}”</span><b>${x[1]>=100?Math.round(x[1]).toLocaleString("en-IN"):x[1].toFixed(1)}× more men</b></li>`).join(""):`<li><span>No filters set</span><b>Everyone matches</b></li>`;
+const rows=r.m<=0?[]:Object.keys(NEUTRAL).filter(k=>String(p[k])!==String(NEUTRAL[k])).map(k=>{const q=Object.assign({},p,{[k]:NEUTRAL[k]});return[k,calc(q).m/r.m]}).sort((a,b)=>b[1]-a[1]).slice(0,5);
+$("drops").innerHTML=rows.length?rows.map(x=>`<li><span>Drop “${NAMES[x[0]]}”</span><b>${x[1]>=100?Math.round(x[1]).toLocaleString("en-IN"):x[1].toFixed(1)}× more men</b></li>`).join(""):`<li><span>${r.m<=0?"Check for contradicting picks":"No filters set"}</span><b>${r.m<=0?"":"Everyone matches"}</b></li>`;
 if(innerWidth<820)$("res").scrollIntoView({behavior:"smooth"})};
 </script>
 </body>
